@@ -1,357 +1,637 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Xe Máy 110cc 3D - Demo Web</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Xe Máy 110cc 3D - Mobile</title>
 
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      overflow: hidden;
-      font-family: Arial, sans-serif;
-      background: #111;
-      color: #fff;
-    }
-    #ui {
-      position: fixed;
-      top: 16px;
-      left: 16px;
-      z-index: 10;
-      background: rgba(0,0,0,.65);
-      padding: 14px 18px;
-      border-radius: 12px;
-      max-width: 320px;
-      line-height: 1.5;
-    }
-    h1 { font-size: 18px; margin-bottom: 8px; }
-    button {
-      margin-top: 10px;
-      padding: 10px 16px;
-      border: 0;
-      border-radius: 8px;
-      background: #ff3b30;
-      color: #fff;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    button:disabled {
-      background: #555;
-      cursor: not-allowed;
-    }
-    #rpm {
-      margin-top: 10px;
-      font-size: 14px;
-    }
-    #hint {
-      position: fixed;
-      bottom: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(0,0,0,.65);
-      padding: 10px 16px;
-      border-radius: 10px;
-      font-size: 14px;
-      z-index: 10;
-    }
-  </style>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
 
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
-    }
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0b0d10;
+  font-family: Arial, sans-serif;
+  color: #fff;
+  touch-action: none;
+}
+
+canvas {
+  display: block;
+}
+
+#hud {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 20;
+  background: rgba(10, 12, 16, .78);
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 14px;
+  padding: 12px 14px;
+  backdrop-filter: blur(8px);
+}
+
+#title {
+  font-size: 15px;
+  font-weight: bold;
+  margin-bottom: 6px;
+}
+
+#speedBox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#gear {
+  min-width: 62px;
+  height: 62px;
+  border-radius: 14px;
+  background: #101418;
+  border: 2px solid #ff3b30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 34px;
+  font-weight: 900;
+}
+
+#rpmText {
+  font-size: 13px;
+  opacity: .85;
+}
+
+#rpmBar {
+  width: 130px;
+  height: 9px;
+  background: #22262c;
+  border-radius: 99px;
+  margin-top: 6px;
+  overflow: hidden;
+}
+
+#rpmFill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #ffcc00, #ff3b30);
+}
+
+#controls {
+  position: fixed;
+  bottom: 14px;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 14px;
+  gap: 12px;
+}
+
+#leftControls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.gearBtn {
+  width: 66px;
+  height: 52px;
+  border: 0;
+  border-radius: 14px;
+  background: rgba(25, 30, 36, .9);
+  border: 1px solid rgba(255,255,255,.18);
+  color: #fff;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.gearBtn:active {
+  background: #ff3b30;
+}
+
+#throttle {
+  width: 118px;
+  height: 118px;
+  border-radius: 50%;
+  border: 0;
+  background: radial-gradient(circle at 30% 30%, #ff6a5e, #d81b26);
+  color: #fff;
+  font-size: 19px;
+  font-weight: 900;
+  box-shadow: 0 8px 24px rgba(255,59,48,.35);
+  touch-action: none;
+}
+
+#throttle:active {
+  transform: scale(.94);
+}
+
+#startBtn {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 30;
+  padding: 16px 26px;
+  border: 0;
+  border-radius: 14px;
+  background: #ff3b30;
+  color: #fff;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+#startBtn:disabled {
+  background: #3a3f45;
+}
+
+#notice {
+  position: fixed;
+  bottom: 150px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  font-size: 12px;
+  background: rgba(0,0,0,.55);
+  padding: 8px 12px;
+  border-radius: 10px;
+  text-align: center;
+}
+</style>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
   }
-  </script>
+}
+</script>
 </head>
 
 <body>
-  <div id="ui">
-    <h1>Xe Máy 110cc 3D</h1>
-    <div>Dùng chuột để xoay và zoom xe.</div>
-    <div>Giữ <b>W</b> hoặc <b>↑</b> để tăng ga.</div>
-    <div>Giữ <b>S</b> hoặc <b>↓</b> để giảm ga.</div>
-    <button id="startBtn">Khởi động máy</button>
-    <div id="rpm">RPM: 0</div>
+
+<div id="hud">
+  <div id="title">XE MÁY 110cc</div>
+
+  <div id="speedBox">
+    <div id="gear">N</div>
+
+    <div>
+      <div id="rpmText">RPM: 0</div>
+      <div id="rpmBar"><div id="rpmFill"></div></div>
+    </div>
+  </div>
+</div>
+
+<button id="startBtn">KHỞI ĐỘNG MÁY</button>
+
+<div id="notice">Kéo một ngón để xoay xe • Hai ngón để zoom</div>
+
+<div id="controls">
+  <div id="leftControls">
+    <button class="gearBtn" id="gearUp">TĂNG SỐ</button>
+    <button class="gearBtn" id="gearDown">TRẢ SỐ</button>
   </div>
 
-  <div id="hint">Demo mô hình xe 3D + âm thanh động cơ tổng hợp</div>
+  <button id="throttle">KÉO GA</button>
+</div>
 
-  <script type="module">
-    import * as THREE from 'three';
-    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-    // ===== Scene =====
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x101418);
+/* ================= SCENE ================= */
 
-    const camera = new THREE.PerspectiveCamera(
-      50,
-      window.innerWidth / window.innerHeight,
-      0.1,
-      100
-    );
-    camera.position.set(4, 2.2, 5);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b0d10);
+scene.fog = new THREE.Fog(0x0b0d10, 12, 32);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    document.body.appendChild(renderer.domElement);
+const camera = new THREE.PerspectiveCamera(
+  55,
+  window.innerWidth / window.innerHeight,
+  0.1,
+  100
+);
+camera.position.set(3.6, 2.1, 4.6);
 
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-    controls.target.set(0, 0.8, 0);
+const renderer = new THREE.WebGLRenderer({
+  antialias: true
+});
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+document.body.appendChild(renderer.domElement);
 
-    // ===== Đèn =====
-    const ambient = new THREE.AmbientLight(0xffffff, 0.6);
-    scene.add(ambient);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.enablePan = false;
+controls.minDistance = 2.5;
+controls.maxDistance = 10;
+controls.target.set(0, 0.75, 0);
 
-    const dirLight = new THREE.DirectionalLight(0xffffff, 2);
-    dirLight.position.set(5, 8, 5);
-    scene.add(dirLight);
+/* ================= LIGHT ================= */
 
-    // ===== Sàn =====
-    const floor = new THREE.Mesh(
-      new THREE.CircleGeometry(12, 64),
-      new THREE.MeshStandardMaterial({ color: 0x222831, roughness: 0.9 })
-    );
-    floor.rotation.x = -Math.PI / 2;
-    scene.add(floor);
+scene.add(new THREE.AmbientLight(0xffffff, .55));
 
-    const grid = new THREE.GridHelper(24, 24, 0x444444, 0x333333);
-    grid.position.y = 0.001;
-    scene.add(grid);
+const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
+keyLight.position.set(4, 7, 4);
+scene.add(keyLight);
 
-    // ===== Xe máy =====
-    const bike = new THREE.Group();
-    scene.add(bike);
+const rimLight = new THREE.DirectionalLight(0x66aaff, 1.2);
+rimLight.position.set(-5, 3, -5);
+scene.add(rimLight);
 
-    const bodyMaterial = new THREE.MeshStandardMaterial({
-      color: 0xd81b26,
-      metalness: 0.35,
-      roughness: 0.35
-    });
+/* ================= FLOOR ================= */
 
-    const darkMaterial = new THREE.MeshStandardMaterial({
-      color: 0x1c1c1c,
-      metalness: 0.4,
-      roughness: 0.5
-    });
+const floor = new THREE.Mesh(
+  new THREE.CircleGeometry(16, 64),
+  new THREE.MeshStandardMaterial({
+    color: 0x1a1e24,
+    roughness: .95
+  })
+);
+floor.rotation.x = -Math.PI / 2;
+scene.add(floor);
 
-    const chromeMaterial = new THREE.MeshStandardMaterial({
-      color: 0xbfc4c9,
-      metalness: 0.9,
-      roughness: 0.2
-    });
+const grid = new THREE.GridHelper(30, 30, 0x3a4048, 0x262b31);
+grid.position.y = .002;
+scene.add(grid);
 
-    function addBox(w, h, d, x, y, z, material, rotationZ = 0) {
-      const mesh = new THREE.Mesh(
-        new THREE.BoxGeometry(w, h, d),
-        material
-      );
-      mesh.position.set(x, y, z);
-      mesh.rotation.z = rotationZ;
-      bike.add(mesh);
-      return mesh;
+/* ================= BIKE ================= */
+
+const bike = new THREE.Group();
+scene.add(bike);
+
+const red = new THREE.MeshStandardMaterial({
+  color: 0xd81b26,
+  metalness: .35,
+  roughness: .32
+});
+
+const black = new THREE.MeshStandardMaterial({
+  color: 0x14161a,
+  metalness: .35,
+  roughness: .55
+});
+
+const chrome = new THREE.MeshStandardMaterial({
+  color: 0xc8ced4,
+  metalness: .95,
+  roughness: .18
+});
+
+function box(w, h, d, x, y, z, material, rz = 0) {
+  const m = new THREE.Mesh(
+    new THREE.BoxGeometry(w, h, d),
+    material
+  );
+  m.position.set(x, y, z);
+  m.rotation.z = rz;
+  bike.add(m);
+  return m;
+}
+
+/* Khung xe */
+box(.36, .18, 1.75, 0, .72, 0, red);
+box(.28, .34, .58, 0, .95, -.35, red);
+box(.30, .27, .48, 0, 1.00, .45, red);
+
+/* Yên */
+box(.34, .13, .78, 0, 1.09, .12, black);
+
+/* Cột lái */
+box(.08, .60, .08, 0, 1.02, -.68, chrome, .25);
+
+/* Tay lái */
+const handlebar = new THREE.Mesh(
+  new THREE.CylinderGeometry(.028, .028, .92, 18),
+  chrome
+);
+handlebar.rotation.z = Math.PI / 2;
+handlebar.position.set(0, 1.26, -.72);
+bike.add(handlebar);
+
+/* Động cơ */
+const engine = new THREE.Mesh(
+  new THREE.BoxGeometry(.40, .40, .58),
+  black
+);
+engine.position.set(0, .47, .04);
+bike.add(engine);
+
+/* Pô */
+const exhaust = new THREE.Mesh(
+  new THREE.CylinderGeometry(.075, .10, .95, 24),
+  chrome
+);
+exhaust.rotation.x = Math.PI / 2;
+exhaust.position.set(.20, .40, .38);
+bike.add(exhaust);
+
+const exhaustTip = new THREE.Mesh(
+  new THREE.CylinderGeometry(.10, .115, .10, 24),
+  black
+);
+exhaustTip.rotation.x = Math.PI / 2;
+exhaustTip.position.set(.20, .40, .86);
+bike.add(exhaustTip);
+
+/* Chắn bùn */
+function fender(radius, z, material) {
+  const f = new THREE.Mesh(
+    new THREE.CylinderGeometry(
+      radius, radius, .30, 28, 1, true,
+      Math.PI * .15, Math.PI * .7
+    ),
+    material
+  );
+  f.rotation.z = Math.PI / 2;
+  f.position.set(0, .45, z);
+  bike.add(f);
+}
+
+fender(.43, -.85, red);
+fender(.39, .82, red);
+
+/* ================= WHEELS ================= */
+
+function wheel(radius, width) {
+  const g = new THREE.Group();
+
+  const tire = new THREE.Mesh(
+    new THREE.CylinderGeometry(radius, radius, width, 36),
+    new THREE.MeshStandardMaterial({
+      color: 0x0d0d0d,
+      roughness: .95
+    })
+  );
+  tire.rotation.z = Math.PI / 2;
+  g.add(tire);
+
+  const rim = new THREE.Mesh(
+    new THREE.CylinderGeometry(radius * .58, radius * .58, width * 1.08, 26),
+    chrome
+  );
+  rim.rotation.z = Math.PI / 2;
+  g.add(rim);
+
+  return g;
+}
+
+const frontWheel = wheel(.37, .15);
+frontWheel.position.set(0, .37, -.85);
+bike.add(frontWheel);
+
+const rearWheel = wheel(.37, .20);
+rearWheel.position.set(0, .37, .85);
+bike.add(rearWheel);
+
+/* ================= ENGINE SOUND ================= */
+
+let ctx;
+let master;
+let engineGain;
+let exhaustGain;
+let osc1;
+let osc2;
+let noiseSource;
+let noiseFilter;
+let distortion;
+let running = false;
+
+let rpm = 0;
+const idleRpm = 1000;
+const maxRpm = 10000;
+
+let gear = 0; // 0 = N
+const gearRatios = [0, .35, .55, .75, .95];
+
+function createNoiseBuffer() {
+  const size = ctx.sampleRate * 2;
+  const buffer = ctx.createBuffer(1, size, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+
+  for (let i = 0; i < size; i++) {
+    data[i] = Math.random() * 2 - 1;
+  }
+
+  return buffer;
+}
+
+function makeDistortion(amount) {
+  const curve = new Float32Array(256);
+
+  for (let i = 0; i < 256; i++) {
+    const x = i / 128 - 1;
+    curve[i] = Math.tanh(amount * x);
+  }
+
+  const node = ctx.createWaveShaper();
+  node.curve = curve;
+  node.oversample = '2x';
+  return node;
+}
+
+function startEngine() {
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+
+  master = ctx.createGain();
+  master.gain.value = .85;
+  master.connect(ctx.destination);
+
+  /* Tiếng nổ chính */
+  osc1 = ctx.createOscillator();
+  osc1.type = 'sawtooth';
+
+  osc2 = ctx.createOscillator();
+  osc2.type = 'square';
+
+  const oscMix = ctx.createGain();
+  oscMix.gain.value = .35;
+
+  const engineFilter = ctx.createBiquadFilter();
+  engineFilter.type = 'lowpass';
+  engineFilter.frequency.value = 900;
+  engineFilter.Q.value = 6;
+
+  engineGain = ctx.createGain();
+  engineGain.gain.value = 0;
+
+  osc1.connect(oscMix);
+  osc2.connect(oscMix);
+  oscMix.connect(engineFilter);
+  engineFilter.connect(engineGain);
+
+  /* Tiếng pô: nhiễu + méo âm */
+  noiseSource = ctx.createBufferSource();
+  noiseSource.buffer = createNoiseBuffer();
+  noiseSource.loop = true;
+
+  noiseFilter = ctx.createBiquadFilter();
+  noiseFilter.type = 'bandpass';
+  noiseFilter.frequency.value = 350;
+  noiseFilter.Q.value = 1.1;
+
+  distortion = makeDistortion(35);
+
+  exhaustGain = ctx.createGain();
+  exhaustGain.gain.value = 0;
+
+  noiseSource.connect(noiseFilter);
+  noiseFilter.connect(distortion);
+  distortion.connect(exhaustGain);
+
+  engineGain.connect(master);
+  exhaustGain.connect(master);
+
+  osc1.start();
+  osc2.start();
+  noiseSource.start();
+
+  running = true;
+  rpm = idleRpm;
+
+  document.getElementById('startBtn').disabled = true;
+  document.getElementById('startBtn').style.display = 'none';
+  document.getElementById('notice').style.display = 'none';
+}
+
+function updateSound() {
+  if (!running) return;
+
+  const t = ctx.currentTime;
+  const load = rpm / maxRpm;
+
+  const base = 28 + rpm / 42;
+  const gearPitch = 1 + gearRatios[gear] * .55;
+
+  osc1.frequency.setTargetAtTime(base * gearPitch, t, .04);
+  osc2.frequency.setTargetAtTime(base * gearPitch * .5, t, .04);
+
+  engineFilter.frequency.setTargetAtTime(
+    550 + load * 2600,
+    t,
+    .05
+  );
+
+  engineGain.gain.setTargetAtTime(
+    .035 + load * .075,
+    t,
+    .05
+  );
+
+  noiseFilter.frequency.setTargetAtTime(
+    220 + load * 1500,
+    t,
+    .05
+  );
+
+  exhaustGain.gain.setTargetAtTime(
+    .05 + load * .20,
+    t,
+    .05
+  );
+}
+
+/* ================= GEAR ================= */
+
+const gearDisplay = document.getElementById('gear');
+
+function setGear(value) {
+  gear = Math.max(0, Math.min(4, value));
+  gearDisplay.textContent = gear === 0 ? 'N' : gear;
+}
+
+document.getElementById('gearUp').addEventListener('click', () => {
+  setGear(gear + 1);
+});
+
+document.getElementById('gearDown').addEventListener('click', () => {
+  setGear(gear - 1);
+});
+
+/* ================= THROTTLE ================= */
+
+const throttleButton = document.getElementById('throttle');
+let throttle = 0;
+
+function throttleStart(event) {
+  event.preventDefault();
+  throttle = 1;
+}
+
+function throttleEnd() {
+  throttle = 0;
+}
+
+throttleButton.addEventListener('touchstart', throttleStart);
+throttleButton.addEventListener('touchend', throttleEnd);
+throttleButton.addEventListener('touchcancel', throttleEnd);
+
+throttleButton.addEventListener('mousedown', throttleStart);
+throttleButton.addEventListener('mouseup', throttleEnd);
+throttleButton.addEventListener('mouseleave', throttleEnd);
+
+/* ================= UI ================= */
+
+const rpmText = document.getElementById('rpmText');
+const rpmFill = document.getElementById('rpmFill');
+
+document.getElementById('startBtn').addEventListener('click', startEngine);
+
+/* ================= LOOP ================= */
+
+function animate() {
+  requestAnimationFrame(animate);
+
+  if (running) {
+    if (gear === 0) {
+      /* N: chỉ có thể ga nhẹ */
+      const target = idleRpm + throttle * 2500;
+      rpm += (target - rpm) * .07;
+    } else {
+      const target = idleRpm + throttle * (3500 + gear * 1300);
+      rpm += (target - rpm) * .08;
     }
 
-    // Khung xe
-    addBox(0.35, 0.18, 1.7, 0, 0.72, 0, bodyMaterial);
-    addBox(0.28, 0.35, 0.55, 0, 0.95, -0.35, bodyMaterial);
-    addBox(0.3, 0.28, 0.45, 0, 1.0, 0.45, bodyMaterial);
+    updateSound();
 
-    // Yên xe
-    addBox(0.32, 0.12, 0.75, 0, 1.08, 0.15, darkMaterial);
+    rpmText.textContent = `RPM: ${Math.round(rpm)}`;
+    rpmFill.style.width = `${(rpm / maxRpm) * 100}%`;
+  }
 
-    // Chắn bùn trước
-    const frontFender = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.42, 0.42, 0.28, 24, 1, true, Math.PI * 0.15, Math.PI * 0.7),
-      bodyMaterial
-    );
-    frontFender.rotation.z = Math.PI / 2;
-    frontFender.position.set(0, 0.45, -0.85);
-    bike.add(frontFender);
+  const wheelSpeed = rpm / 2400;
+  frontWheel.rotation.x += wheelSpeed;
+  rearWheel.rotation.x += wheelSpeed;
 
-    // Chắn bùn sau
-    const rearFender = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.38, 0.38, 0.3, 24, 1, true, Math.PI * 0.1, Math.PI * 0.8),
-      bodyMaterial
-    );
-    rearFender.rotation.z = Math.PI / 2;
-    rearFender.position.set(0, 0.48, 0.8);
-    bike.add(rearFender);
+  bike.position.y =
+    Math.sin(performance.now() * .035) *
+    (rpm / maxRpm) * .014;
 
-    // Tay lái
-    const handlebar = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.03, 0.03, 0.9, 16),
-      chromeMaterial
-    );
-    handlebar.rotation.z = Math.PI / 2;
-    handlebar.position.set(0, 1.25, -0.72);
-    bike.add(handlebar);
+  controls.update();
+  renderer.render(scene, camera);
+}
 
-    // Cột lái
-    addBox(0.08, 0.55, 0.08, 0, 1.02, -0.68, chromeMaterial, 0.25);
+animate();
 
-    // Ống xả
-    const exhaust = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.07, 0.09, 0.85, 20),
-      chromeMaterial
-    );
-    exhaust.rotation.x = Math.PI / 2;
-    exhaust.position.set(0.18, 0.42, 0.35);
-    bike.add(exhaust);
+/* ================= RESIZE ================= */
 
-    // Động cơ
-    const engine = new THREE.Mesh(
-      new THREE.BoxGeometry(0.38, 0.38, 0.55),
-      darkMaterial
-    );
-    engine.position.set(0, 0.48, 0.05);
-    bike.add(engine);
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
 
-    // ===== Bánh xe =====
-    function createWheel(radius, width) {
-      const wheel = new THREE.Group();
-
-      const tire = new THREE.Mesh(
-        new THREE.CylinderGeometry(radius, radius, width, 32),
-        new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.9 })
-      );
-      tire.rotation.z = Math.PI / 2;
-      wheel.add(tire);
-
-      const rim = new THREE.Mesh(
-        new THREE.CylinderGeometry(radius * 0.55, radius * 0.55, width * 1.05, 24),
-        chromeMaterial
-      );
-      rim.rotation.z = Math.PI / 2;
-      wheel.add(rim);
-
-      return wheel;
-    }
-
-    const frontWheel = createWheel(0.36, 0.14);
-    frontWheel.position.set(0, 0.36, -0.85);
-    bike.add(frontWheel);
-
-    const rearWheel = createWheel(0.36, 0.18);
-    rearWheel.position.set(0, 0.36, 0.85);
-    bike.add(rearWheel);
-
-    // ===== Âm thanh động cơ =====
-    let audioContext = null;
-    let oscillator = null;
-    let gainNode = null;
-    let filter = null;
-    let engineRunning = false;
-
-    let rpm = 900;
-    const idleRpm = 900;
-    const maxRpm = 9500;
-
-    function startEngine() {
-      audioContext = new (window.AudioContext || window.webkitAudioContext)();
-
-      oscillator = audioContext.createOscillator();
-      oscillator.type = 'sawtooth';
-      oscillator.frequency.value = rpm / 60;
-
-      filter = audioContext.createBiquadFilter();
-      filter.type = 'lowpass';
-      filter.frequency.value = 900;
-
-      gainNode = audioContext.createGain();
-      gainNode.gain.value = 0.03;
-
-      oscillator.connect(filter);
-      filter.connect(gainNode);
-      gainNode.connect(audioContext.destination);
-
-      oscillator.start();
-      engineRunning = true;
-
-      document.getElementById('startBtn').disabled = true;
-      document.getElementById('startBtn').textContent = 'Máy đang chạy';
-    }
-
-    function updateEngineSound() {
-      if (!engineRunning) return;
-
-      const baseFrequency = rpm / 60;
-      oscillator.frequency.setTargetAtTime(
-        baseFrequency,
-        audioContext.currentTime,
-        0.05
-      );
-
-      filter.frequency.setTargetAtTime(
-        700 + rpm * 0.18,
-        audioContext.currentTime,
-        0.05
-      );
-
-      gainNode.gain.setTargetAtTime(
-        0.02 + (rpm / maxRpm) * 0.06,
-        audioContext.currentTime,
-        0.05
-      );
-    }
-
-    document.getElementById('startBtn').addEventListener('click', startEngine);
-
-    // ===== Điều khiển ga =====
-    const keys = {};
-
-    window.addEventListener('keydown', (event) => {
-      keys[event.key.toLowerCase()] = true;
-    });
-
-    window.addEventListener('keyup', (event) => {
-      keys[event.key.toLowerCase()] = false;
-    });
-
-    // ===== Vòng lặp =====
-    const rpmDisplay = document.getElementById('rpm');
-
-    function animate() {
-      requestAnimationFrame(animate);
-
-      const throttleUp = keys['w'] || keys['arrowup'];
-      const throttleDown = keys['s'] || keys['arrowdown'];
-
-      if (throttleUp) {
-        rpm = Math.min(maxRpm, rpm + 120);
-      } else if (throttleDown) {
-        rpm = Math.max(idleRpm, rpm - 160);
-      } else {
-        rpm += (idleRpm - rpm) * 0.03;
-      }
-
-      updateEngineSound();
-      rpmDisplay.textContent = `RPM: ${Math.round(rpm)}`;
-
-      // Bánh xe quay theo tốc độ giả lập
-      const wheelSpeed = rpm / 2600;
-      frontWheel.rotation.x += wheelSpeed;
-      rearWheel.rotation.x += wheelSpeed;
-
-      // Rung nhẹ khi tăng ga
-      bike.position.y = Math.sin(performance.now() * 0.03) * (rpm / maxRpm) * 0.012;
-
-      controls.update();
-      renderer.render(scene, camera);
-    }
-
-    animate();
-
-    // ===== Responsive =====
-    window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    });
-  </script>
 </body>
 </html>
