@@ -40,8 +40,8 @@ canvas {
 }
 
 #gear {
-  min-width: 62px;
-  height: 62px;
+  min-width: 64px;
+  height: 64px;
   border-radius: 14px;
   background: #101418;
   border: 2px solid #ff3b30;
@@ -72,8 +72,8 @@ canvas {
 }
 
 #gpsCanvas {
-  width: 170px;
-  height: 102px;
+  width: 175px;
+  height: 105px;
   display: block;
 }
 
@@ -97,7 +97,7 @@ canvas {
 }
 
 .gearBtn {
-  width: 78px;
+  width: 80px;
   height: 54px;
   border: 0;
   border-radius: 14px;
@@ -114,12 +114,12 @@ canvas {
 
 #startBtn {
   position: fixed;
-  bottom: 165px;
+  bottom: 170px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 30;
-  width: 180px;
-  padding: 16px 0;
+  width: 185px;
+  padding: 17px 0;
   border: 0;
   border-radius: 16px;
   background: #ff3b30;
@@ -133,8 +133,8 @@ canvas {
 }
 
 #throttle {
-  width: 126px;
-  height: 126px;
+  width: 128px;
+  height: 128px;
   border-radius: 50%;
   border: 0;
   background: radial-gradient(circle at 30% 30%, #ff6a5e, #d81b26);
@@ -151,7 +151,7 @@ canvas {
 
 #notice {
   position: fixed;
-  bottom: 250px;
+  bottom: 255px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 20;
@@ -180,7 +180,7 @@ canvas {
 </div>
 
 <div id="gpsBox">
-  <canvas id="gpsCanvas" width="340" height="204"></canvas>
+  <canvas id="gpsCanvas" width="350" height="210"></canvas>
 </div>
 
 <button id="startBtn">GIỮ ĐỂ NỔ MÁY</button>
@@ -203,7 +203,7 @@ import * as THREE from 'three';
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x0b0d10);
-scene.fog = new THREE.Fog(0x0b0d10, 25, 90);
+scene.fog = new THREE.Fog(0x0b0d10, 25, 100);
 
 const camera = new THREE.PerspectiveCamera(
   60,
@@ -232,31 +232,31 @@ scene.add(rimLight);
 /* ================= ROAD ================= */
 
 const road = new THREE.Mesh(
-  new THREE.PlaneGeometry(8, 400),
+  new THREE.PlaneGeometry(8, 500),
   new THREE.MeshStandardMaterial({
     color: 0x23272d,
     roughness: .95
   })
 );
 road.rotation.x = -Math.PI / 2;
-road.position.set(0, 0, -100);
+road.position.set(0, 0, -150);
 scene.add(road);
 
 const ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(100, 400),
+  new THREE.PlaneGeometry(120, 500),
   new THREE.MeshStandardMaterial({
     color: 0x131820,
     roughness: 1
   })
 );
 ground.rotation.x = -Math.PI / 2;
-ground.position.set(0, -.01, -100);
+ground.position.set(0, -.01, -150);
 scene.add(ground);
 
 const roadLines = new THREE.Group();
 scene.add(roadLines);
 
-for (let i = 0; i < 80; i++) {
+for (let i = 0; i < 100; i++) {
   const line = new THREE.Mesh(
     new THREE.PlaneGeometry(.18, 2),
     new THREE.MeshBasicMaterial({ color: 0xf2f2f2 })
@@ -321,21 +321,21 @@ const engine = new THREE.Mesh(
 engine.position.set(0, .47, .04);
 bike.add(engine);
 
-/* Pô câm, nhỏ và gọn */
+/* Pô câm, nhỏ */
 const exhaust = new THREE.Mesh(
-  new THREE.CylinderGeometry(.065, .08, .75, 22),
+  new THREE.CylinderGeometry(.06, .075, .70, 22),
   chrome
 );
 exhaust.rotation.x = Math.PI / 2;
-exhaust.position.set(.18, .40, .30);
+exhaust.position.set(.18, .40, .28);
 bike.add(exhaust);
 
 const exhaustTip = new THREE.Mesh(
-  new THREE.CylinderGeometry(.08, .09, .08, 22),
+  new THREE.CylinderGeometry(.075, .085, .08, 22),
   black
 );
 exhaustTip.rotation.x = Math.PI / 2;
-exhaustTip.position.set(.18, .40, .70);
+exhaustTip.position.set(.18, .40, .66);
 bike.add(exhaustTip);
 
 function fender(radius, z, material) {
@@ -393,12 +393,14 @@ let ctx;
 let master;
 let engineGain;
 let starterGain;
-let starterOsc;
 let starterNoiseGain;
-let starterOscStarted = false;
+let starterOsc;
 let osc1;
 let osc2;
 let engineFilter;
+let exhaustNoiseGain;
+let exhaustFilter;
+
 let running = false;
 let cranking = false;
 
@@ -421,25 +423,20 @@ function createNoiseBuffer() {
   return buffer;
 }
 
-function startAudio() {
-  ctx = new (window.AudioContext || window.webkitAudioContext)();
-
-  if (ctx.state === 'suspended') {
-    ctx.resume();
-  }
-
+/* Tạo node âm thanh */
+function createAudioNodes() {
   master = ctx.createGain();
-  master.gain.value = .55;
+  master.gain.value = 1;
   master.connect(ctx.destination);
 
-  /* ===== Tiếng đề ===== */
+  /* ===== TIẾNG ĐỀ ===== */
   starterOsc = ctx.createOscillator();
   starterOsc.type = 'square';
   starterOsc.frequency.value = 40;
 
   const starterFilter = ctx.createBiquadFilter();
   starterFilter.type = 'lowpass';
-  starterFilter.frequency.value = 450;
+  starterFilter.frequency.value = 480;
 
   starterGain = ctx.createGain();
   starterGain.gain.value = 0;
@@ -465,10 +462,8 @@ function startAudio() {
   starterNoiseGain.connect(master);
 
   starterOsc.start();
-  starterNoise.start();
-  starterOscStarted = true;
 
-  /* ===== Tiếng máy nhẹ ===== */
+  /* ===== TIẾNG MÁY ===== */
   osc1 = ctx.createOscillator();
   osc1.type = 'sawtooth';
 
@@ -476,12 +471,12 @@ function startAudio() {
   osc2.type = 'square';
 
   const oscMix = ctx.createGain();
-  oscMix.gain.value = .30;
+  oscMix.gain.value = .35;
 
   engineFilter = ctx.createBiquadFilter();
   engineFilter.type = 'lowpass';
-  engineFilter.frequency.value = 750;
-  engineFilter.Q.value = 4;
+  engineFilter.frequency.value = 800;
+  engineFilter.Q.value = 5;
 
   engineGain = ctx.createGain();
   engineGain.gain.value = 0;
@@ -494,37 +489,69 @@ function startAudio() {
 
   osc1.start();
   osc2.start();
+
+  /* ===== PÔ CÂM ===== */
+  const exhaustNoise = ctx.createBufferSource();
+  exhaustNoise.buffer = createNoiseBuffer();
+  exhaustNoise.loop = true;
+
+  exhaustFilter = ctx.createBiquadFilter();
+  exhaustFilter.type = 'lowpass';
+  exhaustFilter.frequency.value = 320;
+
+  exhaustNoiseGain = ctx.createGain();
+  exhaustNoiseGain.gain.value = 0;
+
+  exhaustNoise.connect(exhaustFilter);
+  exhaustFilter.connect(exhaustNoiseGain);
+  exhaustNoiseGain.connect(master);
+
+  exhaustNoise.start();
 }
 
-/* ===== Giữ để đề máy ===== */
+/* Mở khóa âm thanh ngay khi người dùng chạm */
+async function unlockAudio() {
+  if (!ctx) {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    createAudioNodes();
+  }
+
+  if (ctx.state === 'suspended') {
+    try {
+      await ctx.resume();
+    } catch (error) {
+      console.log('Lỗi mở âm thanh:', error);
+    }
+  }
+
+  return ctx.state;
+}
+
+/* ===== GIỮ ĐỂ ĐỀ MÁY ===== */
 
 function startCranking(event) {
   event.preventDefault();
 
   if (running || cranking) return;
 
-  if (!ctx) startAudio();
-
-  if (ctx.state === 'suspended') {
-    ctx.resume();
-  }
-
   cranking = true;
 
-  const t = ctx.currentTime;
+  unlockAudio().then(() => {
+    const t = ctx.currentTime;
 
-  starterGain.gain.cancelScheduledValues(t);
-  starterGain.gain.setValueAtTime(.001, t);
-  starterGain.gain.exponentialRampToValueAtTime(.18, t + .08);
+    starterGain.gain.cancelScheduledValues(t);
+    starterGain.gain.setValueAtTime(.001, t);
+    starterGain.gain.exponentialRampToValueAtTime(.22, t + .08);
 
-  starterNoiseGain.gain.cancelScheduledValues(t);
-  starterNoiseGain.gain.setValueAtTime(.001, t);
-  starterNoiseGain.gain.exponentialRampToValueAtTime(.08, t + .08);
+    starterNoiseGain.gain.cancelScheduledValues(t);
+    starterNoiseGain.gain.setValueAtTime(.001, t);
+    starterNoiseGain.gain.exponentialRampToValueAtTime(.09, t + .08);
 
-  starterOsc.frequency.setValueAtTime(38, t);
-  starterOsc.frequency.linearRampToValueAtTime(52, t + 1.1);
+    starterOsc.frequency.setValueAtTime(38, t);
+    starterOsc.frequency.linearRampToValueAtTime(52, t + 1.1);
 
-  setTimeout(startEngine, 1200);
+    setTimeout(startEngine, 1200);
+  });
 }
 
 function stopCranking() {
@@ -533,6 +560,7 @@ function stopCranking() {
   cranking = false;
 
   const t = ctx.currentTime;
+
   starterGain.gain.cancelScheduledValues(t);
   starterGain.gain.setTargetAtTime(0, t, .05);
 
@@ -568,7 +596,11 @@ function startEngine() {
 
   engineGain.gain.cancelScheduledValues(t);
   engineGain.gain.setValueAtTime(.001, t);
-  engineGain.gain.exponentialRampToValueAtTime(.055, t + .18);
+  engineGain.gain.exponentialRampToValueAtTime(.06, t + .18);
+
+  exhaustNoiseGain.gain.cancelScheduledValues(t);
+  exhaustNoiseGain.gain.setValueAtTime(.001, t);
+  exhaustNoiseGain.gain.exponentialRampToValueAtTime(.035, t + .18);
 
   startBtn.style.display = 'none';
   document.getElementById('notice').style.display = 'none';
@@ -592,9 +624,22 @@ function updateSound() {
     .05
   );
 
-  /* Pô câm: âm lượng thấp, không có noise pô */
+  /* Tiếng máy nhẹ */
   engineGain.gain.setTargetAtTime(
-    .035 + load * .045,
+    .04 + load * .05,
+    t,
+    .05
+  );
+
+  /* Pô câm: chỉ tiếng gió rất nhẹ */
+  exhaustFilter.frequency.setTargetAtTime(
+    220 + load * 500,
+    t,
+    .05
+  );
+
+  exhaustNoiseGain.gain.setTargetAtTime(
+    .02 + load * .03,
     t,
     .05
   );
@@ -625,6 +670,9 @@ let throttle = 0;
 function throttleStart(event) {
   event.preventDefault();
   throttle = 1;
+
+  /* Mở khóa âm thanh luôn khi chạm nút ga */
+  unlockAudio();
 }
 
 function throttleEnd() {
@@ -653,7 +701,7 @@ function drawGauge() {
 
   const cx = w / 2;
   const cy = h - 22;
-  const radius = 128;
+  const radius = 130;
 
   gps.clearRect(0, 0, w, h);
 
@@ -745,7 +793,7 @@ function animate() {
     updateSound();
   }
 
-  /* km/h -> m/s: speed / 3.6 */
+  /* km/h -> m/s */
   const targetSpeedMs = targetSpeed / 3.6;
   const currentSpeedMs = speed / 3.6;
 
@@ -755,11 +803,9 @@ function animate() {
 
   speed = newSpeedMs * 3.6;
 
-  /* Xe di chuyển theo tốc độ thật */
+  /* Xe chạy thật */
   if (speed > .1) {
     bike.position.z -= newSpeedMs * delta;
-
-    /* Đường chạy vô tận */
     roadLines.position.z = bike.position.z % 5;
   }
 
